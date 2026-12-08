@@ -1,0 +1,7 @@
+node_modules/
+.env
+server/uploads/*
+dist/
+e2e/.tmp/
+e2e/api-server.log
+e2e/fail-*.png

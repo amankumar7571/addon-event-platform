@@ -1,0 +1,13 @@
+{
+  "name": "evently-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless Chromium end-to-end tests for the Evently platform (real browser, real API).",
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}
