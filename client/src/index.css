@@ -52,7 +52,7 @@ input, select, textarea { font-family: var(--sans); font-size: 15px; color: var(
 /* ---------- layout (full width: content fills the screen edge to edge) ---------- */
 .container { max-width: none; padding: 0 32px; }
 .container-wide { max-width: none; padding: 0 32px; }
-.page { padding-top: 28px; padding-bottom: 80px; }
+.page { padding-top: 48px; padding-bottom: 80px; }
 .page-head { margin-bottom: 24px; }
 .page-head h1 { margin-bottom: 4px; }
 .lede { color: var(--muted); font-size: 16px; max-width: 640px; }
@@ -149,25 +149,25 @@ input, select, textarea { font-family: var(--sans); font-size: 15px; color: var(
 .badge-free { background: var(--primary-soft); color: var(--primary); }
 .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--surface-warm); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--ink-soft); }
 
-/* ---------- home ---------- */
-.hero { padding: 56px 0 40px; border-bottom: 1px solid var(--line); }
-.hero h1 { font-size: 44px; max-width: 720px; }
+/* ---------- home (airy spacing: nothing squeezed together) ---------- */
+.hero { padding: 88px 0 64px; border-bottom: 1px solid var(--line); }
+.hero h1 { font-size: 54px; line-height: 1.15; max-width: 780px; }
 .hero h1 em { color: var(--primary); font-style: normal; }
 .hero .lede { font-size: 18px; }
-.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-.event-grid { display: grid; gap: 20px; margin-top: 28px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.event-grid { display: grid; gap: 28px; margin-top: 36px; }
 @media (min-width: 640px) { .event-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .event-grid { grid-template-columns: repeat(3, 1fr); } }
 .event-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform 0.12s, box-shadow 0.12s; }
 .event-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(25,25,35,0.1); }
-.event-card-banner { height: 150px; background: var(--surface-warm); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.event-card-banner { height: 190px; background: var(--surface-warm); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .event-card-banner img { width: 100%; height: 100%; object-fit: cover; }
 .event-card-banner .banner-fallback { font-family: var(--serif); font-size: 40px; color: var(--primary); opacity: 0.5; }
-.event-card-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.event-card-body { padding: 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
 .event-card-body h3 { margin: 0; font-size: 20px; }
 .event-card-body h3 a { color: var(--ink); }
-.event-card-meta { color: var(--muted); font-size: 13.5px; display: flex; flex-direction: column; gap: 2px; }
-.event-card-foot { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+.event-card-meta { color: var(--muted); font-size: 13.5px; display: flex; flex-direction: column; gap: 6px; }
+.event-card-foot { margin-top: auto; padding-top: 16px; display: flex; justify-content: space-between; align-items: center; }
 
 /* ---------- dashboard ---------- */
 .stat-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); margin-bottom: 28px; }
@@ -175,7 +175,7 @@ input, select, textarea { font-family: var(--sans); font-size: 15px; color: var(
 .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 .stat-card .stat-num { font-family: var(--serif); font-size: 36px; font-weight: 700; line-height: 1; }
 .stat-card .stat-label { color: var(--muted); font-size: 13.5px; margin-top: 6px; font-weight: 600; }
-.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 28px 0 12px; flex-wrap: wrap; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 16px 0 20px; flex-wrap: wrap; }
 .section-head h2 { margin: 0; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
