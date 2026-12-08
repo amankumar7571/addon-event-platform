@@ -177,9 +177,11 @@ router.post('/events/:slug/register', async (req, res) => {
   }
 
   // QR code for the ticket, generated before the transaction (no DB work).
+  // The ticket link MUST use the hash route (/#/) — the client is a
+  // hash-routed SPA, so a plain /ticket/<id> path 404s on static hosting.
   const registrationId = makeRegistrationId();
   const baseUrl = (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
-  const ticketUrl = `${baseUrl}/ticket/${registrationId}`;
+  const ticketUrl = `${baseUrl}/#/ticket/${registrationId}`;
   let qrCode = '';
   try {
     qrCode = await QRCode.toDataURL(ticketUrl, { margin: 1, width: 220 });
