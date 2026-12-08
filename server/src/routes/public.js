@@ -178,7 +178,7 @@ router.post('/events/:slug/register', async (req, res) => {
 
   // QR code for the ticket, generated before the transaction (no DB work).
   const registrationId = makeRegistrationId();
-  const baseUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+  const baseUrl = (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
   const ticketUrl = `${baseUrl}/ticket/${registrationId}`;
   let qrCode = '';
   try {

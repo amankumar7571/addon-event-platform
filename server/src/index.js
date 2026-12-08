@@ -16,14 +16,18 @@ const PORT = process.env.PORT || 5000;
 // Security headers.
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
-// CORS: only the configured frontend origin may call the API from a
-// browser (with credentials). A function check reflects the header only
-// for that origin — a fixed string would echo the header even for a
-// foreign Origin, which browsers reject anyway but is sloppy.
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+// CORS: only the configured frontend origins may call the API from a
+// browser (with credentials). CLIENT_URL is a comma-separated list — the
+// first entry is the canonical site, the rest are extra origins (e.g. the
+// Vercel address alongside the custom domain). A function check reflects
+// the header only for a listed origin — a fixed string would echo the
+// header even for a foreign Origin, which browsers reject anyway but is
+// sloppy.
+const CLIENT_URLS = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',').map((s) => s.trim()).filter(Boolean);
 app.use(cors({
   origin: (origin, cb) => {
-    if (!origin || origin === CLIENT_URL) return cb(null, true);
+    if (!origin || CLIENT_URLS.includes(origin)) return cb(null, true);
     return cb(null, false);
   },
   credentials: true,
