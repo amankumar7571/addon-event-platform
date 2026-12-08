@@ -26,6 +26,10 @@ async function getTransporter() {
   // account. Falls back to console logging if the test-account API is down.
   // The attempt is cached: a network that blocks Ethereal must not pay for
   // a failed TLS handshake on every registration.
+  // In production with no provider configured, never attempt Ethereal at
+  // all: the lookup hangs for minutes on hosts where it is unreachable,
+  // and production mail must come from a real provider (Resend/SMTP).
+  if (process.env.NODE_ENV === 'production') return null;
   if (etherealTried) return null;
   etherealTried = true;
   try {

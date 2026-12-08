@@ -279,21 +279,24 @@ router.post('/events/:slug/register', async (req, res) => {
   }
 
   // Confirmation email is best-effort: a mail failure must not fail the
-  // registration itself. NOTE: `name`/`email`/`ticket` were block-scoped
-  // inside the transaction above, so read them off the saved registration.
-  try {
-    await sendConfirmationEmail({
-      to: registration.email,
-      name: registration.name,
-      eventName: event.name,
-      registrationId: registration.registrationId,
-      ticketCategory: registration.ticketCategory,
-      eventDate: event.date,
-      ticketUrl,
-    });
-  } catch (e) {
+  // registration itself — and it must never delay the response. In
+  // production with no mail provider configured, the Ethereal test-account
+  // lookup can hang for minutes, which left visitors stuck on
+  // "Registering..." even though their seat was already booked. So the
+  // email is fire-and-forget: the 201 goes out as soon as the transaction
+  // commits. NOTE: `name`/`email`/`ticket` were block-scoped inside the
+  // transaction above, so read them off the saved registration.
+  sendConfirmationEmail({
+    to: registration.email,
+    name: registration.name,
+    eventName: event.name,
+    registrationId: registration.registrationId,
+    ticketCategory: registration.ticketCategory,
+    eventDate: event.date,
+    ticketUrl,
+  }).catch((e) => {
     console.error('[mail] confirmation email failed:', e.message);
-  }
+  });
 
   return res.status(201).json({
     registration: {
