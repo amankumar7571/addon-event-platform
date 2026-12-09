@@ -27,11 +27,6 @@ export default function AdminLogin() {
     }
   }
 
-  function fillDemo() {
-    setEmail('admin@evently.demo');
-    setPassword('Admin@1234');
-  }
-
   return (
     <div className="container">
       <div className="auth-wrap">
@@ -43,7 +38,7 @@ export default function AdminLogin() {
             <div className="field">
               <label htmlFor="admin-email">Email</label>
               <input id="admin-email" type="email" autoComplete="email" value={email}
-                onChange={(e) => setEmail(e.target.value)} placeholder="admin@evently.demo" />
+                onChange={(e) => setEmail(e.target.value)} placeholder="admin@example.com" />
             </div>
             <div className="field">
               <label htmlFor="admin-password">Password</label>
@@ -55,12 +50,6 @@ export default function AdminLogin() {
               {busy ? 'Signing in…' : 'Sign in as admin'}
             </button>
           </form>
-          <div className="demo-hint">
-            <strong>Demo admin:</strong> <code>admin@evently.demo</code> / <code>Admin@1234</code>{' '}
-            <button type="button" className="btn btn-sm" style={{ marginLeft: 6 }} onClick={fillDemo}>
-              Fill demo credentials
-            </button>
-          </div>
           <p style={{ marginTop: 16, fontSize: 14 }}>
             Organiser? <a href="#/login">Sign in here</a> · <a href="#/">Back to events</a>
           </p>

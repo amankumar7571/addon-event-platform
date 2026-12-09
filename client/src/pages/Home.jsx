@@ -38,7 +38,7 @@ export default function Home() {
       <div className="container page">
         <div className="section-head">
           <h2>Upcoming events</h2>
-          <span className="card-sub">{events.length} live right now</span>
+          <span className="card-sub">{loading ? 'Loading…' : `${events.length} live right now`}</span>
         </div>
         {loading && <Loading label="Loading events…" />}
         {error && <div className="alert alert-error">{error}</div>}

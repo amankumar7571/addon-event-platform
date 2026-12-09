@@ -41,7 +41,7 @@ addon-event-platform/
 │   ├── test-e2e.sh    # curl end-to-end test of the whole API (38 checks)
 │   ├── test-security.sh # curl security checks, BROWSER_TESTS.md S3–S15
 │   └── test-concurrency.sh # 20 parallel requests, 1 seat — exactly 1 wins
-├── e2e/               # Playwright (headless Chromium) browser tests, 56 scenarios
+├── e2e/               # Playwright (headless Chromium) browser tests, 57 scenarios
 │   ├── run.mjs        # builds the client, starts API + preview, runs scenarios
 │   ├── helpers.mjs    # API setup helpers (org/event/publish/register)
 │   └── scenarios.mjs  # the full BROWSER_TESTS.md checklist as code
@@ -109,9 +109,9 @@ Demo admin (module 10 panel):
 - Email: `admin@evently.demo`
 - Password: `Admin@1234`
 
-Demo published event: http://localhost:5173/event/techfest-2027
+Demo published event: https://www.amankumar7571.xyz/#/event/techfest-2027
 (TechFest 2027 — General 150 / Student Pass 40 / VIP 10 seats, max 200
-registrations.)
+registrations.) Live site: https://www.amankumar7571.xyz · API: https://evently-api-v6vu.onrender.com
 
 ## Database schema
 
@@ -257,7 +257,7 @@ Browser tests (real headless Chromium against the production build):
 ```bash
 cd e2e
 npm install            # playwright-core (Chromium is already downloaded)
-node run.mjs           # all 56 scenarios; exits non-zero on any failure
+node run.mjs           # all 57 scenarios; exits non-zero on any failure
 node run.mjs a3 p2     # a subset, by scenario id
 ```
 
@@ -272,7 +272,7 @@ password, duplicate email, sold out — are excluded). Screenshots land in
 - `server/test-e2e.sh` — ALL TESTS PASSED (39 checks, incl. DB index verification)
 - `server/test-security.sh` — ALL SECURITY TESTS PASSED (35 checks)
 - `server/test-concurrency.sh` — PASSED, no oversell (1×201, 19×409)
-- `e2e/run.mjs` — **56/56 scenarios passed**, zero console errors,
+- `e2e/run.mjs` — **57/57 scenarios passed**, zero console errors,
   zero failed requests (see `BROWSER_TESTS.md` for the checklist)
 
 ## Features completed

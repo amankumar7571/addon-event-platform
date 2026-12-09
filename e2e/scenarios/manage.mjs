@@ -57,10 +57,15 @@ export const manageScenarios = [
       await registerVisitor(ev.slug, { ticketCategoryId: general._id, values: { name: 'Bob Other', email: uniqueEmail('bob'), phone: '+91 98765 00017' } })
       await loginAs(page, baseUrl, org.org.email, 'Test@1234')
       await page.goto(`${baseUrl}#/events/${ev._id}/manage`)
-      await page.getByLabel('Search participants').fill('Alice')
+      // Type slowly, like a real user: each keystroke used to fire its own
+      // load, and a stale broad response could overwrite the narrow one.
+      await page.getByLabel('Search participants').pressSequentially('Alice', { delay: 60 })
       await page.getByRole('button', { name: 'Filter' }).click()
       await waitFor(async () => (await bodyText(page)).includes('Alice Search'), { label: 'Alice found' })
-      if ((await bodyText(page)).includes('Bob Other')) throw new Error('search did not filter out Bob')
+      // Filtering is async (debounced load + network): wait for Bob to
+      // disappear instead of asserting instantly — the unfiltered list is
+      // still on screen for a moment after the click.
+      await waitFor(async () => !(await bodyText(page)).includes('Bob Other'), { label: 'Bob filtered out' })
     },
   },
   {
@@ -86,7 +91,10 @@ export const manageScenarios = [
       await page.getByLabel('Filter by category').selectOption('VIP')
       await page.getByRole('button', { name: 'Filter' }).click()
       await waitFor(async () => (await bodyText(page)).includes('Vip Filter'), { label: 'VIP filter shows VIP' })
-      if ((await bodyText(page)).includes('Gen Filter')) throw new Error('category filter did not exclude General')
+      // Filtering is async: wait for General to disappear instead of
+      // asserting instantly — the unfiltered list is still on screen for
+      // a moment after the click.
+      await waitFor(async () => !(await bodyText(page)).includes('Gen Filter'), { label: 'category filter excludes General' })
       await page.getByLabel('Filter by category').selectOption('')
       await page.getByLabel('Filter by date').fill(todayStr())
       await page.getByRole('button', { name: 'Filter' }).click()
@@ -115,6 +123,14 @@ export const manageScenarios = [
       if (!content.includes('Registration ID') || !content.includes('Csv Person')) {
         throw new Error(`CSV content wrong: ${content.slice(0, 200)}`)
       }
+      // No duplicate columns: the default form's Full Name / Email / Phone
+      // must not repeat the core Name / Email / Phone columns.
+      const header = content.split('\n')[0].split(',').map((c) => c.trim())
+      for (const col of ['Email', 'Phone']) {
+        const n = header.filter((c) => c === col).length
+        if (n !== 1) throw new Error(`CSV header has ${n} "${col}" columns: ${header.join(',')}`)
+      }
+      if (header.includes('Full Name')) throw new Error(`CSV header repeats the name column: ${header.join(',')}`)
     },
   },
   {
@@ -173,6 +189,9 @@ export const manageScenarios = [
       await waitFor(async () => (await bodyText(page)).includes('Checkin Person'), { label: 'participant listed' })
       await page.getByRole('button', { name: 'Check in' }).first().click()
       await waitFor(async () => (await bodyText(page)).includes('checked in'), { label: 'check-in confirmed' })
+      // The row itself must show the check-in timestamp at once (optimistic
+      // update), not only after a slow reload.
+      await waitFor(async () => (await bodyText(page)).includes('✓'), { label: 'check-in timestamp visible at once' })
       await page.goto(`${baseUrl}#/ticket/${reg.registration.registrationId}`)
       await waitFor(async () => (await bodyText(page)).includes('Checked in at'), { label: 'ticket page shows check-in' })
     },

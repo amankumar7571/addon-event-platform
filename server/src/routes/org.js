@@ -437,9 +437,16 @@ router.get('/events/:id/registrations/export', authOrg, async (req, res) => {
     const event = await loadOwnEvent(req, res);
     if (!event) return;
     const regs = await Registration.find({ event: event._id }).sort({ createdAt: 1 }).lean();
+    // Form fields whose label duplicates a core column (e.g. the default
+    // form's "Full Name" / "Email" / "Phone") would repeat that column in
+    // the export — skip them so each value appears exactly once.
+    const CORE_BY_LABEL = { 'full name': true, email: true, phone: true };
     const fieldLabels = [];
     for (const r of regs) {
-      for (const f of r.fields) if (!fieldLabels.includes(f.label)) fieldLabels.push(f.label);
+      for (const f of r.fields) {
+        if (CORE_BY_LABEL[String(f.label || '').trim().toLowerCase()]) continue;
+        if (!fieldLabels.includes(f.label)) fieldLabels.push(f.label);
+      }
     }
     const header = ['Registration ID', 'Name', 'Email', 'Phone', 'Ticket Category', 'Quantity', 'Status', 'Registered At', ...fieldLabels];
     const lines = [header.map(csvCell).join(',')];

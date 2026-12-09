@@ -27,11 +27,6 @@ export default function Login() {
     }
   }
 
-  function fillDemo() {
-    setEmail('test@evently.demo');
-    setPassword('Test@1234');
-  }
-
   return (
     <div className="container">
       <div className="auth-wrap">
@@ -55,12 +50,6 @@ export default function Login() {
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
-          <div className="demo-hint">
-            <strong>Demo account:</strong> <code>test@evently.demo</code> / <code>Test@1234</code>{' '}
-            <button type="button" className="btn btn-sm" style={{ marginLeft: 6 }} onClick={fillDemo}>
-              Fill demo credentials
-            </button>
-          </div>
           <p style={{ marginTop: 16, fontSize: 14 }}>
             New organiser? <a href="#/signup">Create an account</a> · <a href="#/">Back to events</a>
           </p>

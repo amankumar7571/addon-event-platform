@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { orgApi, ApiError } from '../lib/api.js';
 import { orgSession } from '../lib/session.js';
 import { fmtDate, fmtDateTime } from '../lib/utils.js';
@@ -25,8 +25,14 @@ export default function EventManage({ eventId }) {
   const [status, setStatus] = useState('');
   const [date, setDate] = useState('');
   const [exporting, setExporting] = useState(false);
+  // Request sequencing: with a slow backend, several loads can be in flight
+  // at once (one per keystroke while typing a search). Only the newest
+  // response may update the list — a stale broad response must never
+  // overwrite a newer narrow one.
+  const reqSeq = useRef(0);
 
   const load = useCallback(async () => {
+    const mySeq = ++reqSeq.current;
     setError('');
     try {
       const [ev, st, rg] = await Promise.all([
@@ -34,6 +40,7 @@ export default function EventManage({ eventId }) {
         orgApi.eventStats(token, eventId),
         orgApi.listRegistrations(token, eventId, { q, category, status, date, page, limit: 20 }),
       ]);
+      if (mySeq !== reqSeq.current) return; // a newer load started — ignore this stale response
       setEvent(ev.event);
       setTickets(ev.tickets || []);
       setAvailability(ev.availability);
@@ -43,14 +50,19 @@ export default function EventManage({ eventId }) {
       setPage(rg.page || 1);
       setPages(rg.pages || 1);
     } catch (e) {
+      if (mySeq !== reqSeq.current) return;
       setError(e instanceof ApiError ? e.message : 'Could not load this event.');
     } finally {
-      setLoading(false);
+      if (mySeq === reqSeq.current) setLoading(false);
     }
   }, [token, eventId, q, category, status, date, page]);
 
   useEffect(() => {
-    load();
+    // Debounce: typing a search fires one load per keystroke otherwise.
+    // 300 ms is invisible next to the backend latency and collapses a
+    // burst of keystrokes into a single request.
+    const t = setTimeout(() => { load(); }, 300);
+    return () => clearTimeout(t);
   }, [load]);
 
   function flash(msg) {
@@ -77,6 +89,10 @@ export default function EventManage({ eventId }) {
     setBusyId('checkin-' + reg._id);
     try {
       await orgApi.checkIn(token, eventId, reg._id);
+      // Optimistic update: the row shows checked-in at once instead of
+      // waiting for the (slow) reload to come back.
+      const now = new Date().toISOString();
+      setRegs((rs) => rs.map((r) => (r._id === reg._id ? { ...r, checkedInAt: now } : r)));
       flash(`${reg.name} checked in.`);
       load();
     } catch (e) {

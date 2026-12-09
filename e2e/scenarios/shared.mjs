@@ -47,7 +47,9 @@ async function loginAs(page, baseUrl, email, password) {
 
 async function adminLoginAs(page, baseUrl) {
   await page.goto(`${baseUrl}#/admin/login`)
-  await page.getByRole('button', { name: 'Fill demo credentials' }).click()
+  // Demo credentials are documented in the README, not shown in the UI.
+  await page.locator('#admin-email').fill('admin@evently.demo')
+  await page.locator('#admin-password').fill('Admin@1234')
   await page.getByRole('button', { name: 'Sign in as admin' }).click()
   await page.waitForURL(/admin/)
 }

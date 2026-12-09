@@ -18,7 +18,7 @@ function parseHash() {
   return { path: raw, parts };
 }
 
-function Topbar() {
+function Topbar({ isAdminSection }) {
   const org = orgSession.org;
   return (
     <header className="topbar">
@@ -29,44 +29,52 @@ function Topbar() {
         </a>
         <nav className="topnav" aria-label="Main">
           <a href="#/">Events</a>
-          {orgSession.loggedIn ? (
-            <>
-              <a href="#/dashboard">Dashboard</a>
-              <a href="#/events/new">Create event</a>
-              <span className="nav-user">{org?.name || org?.email}</span>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => {
-                  orgSession.clear();
-                  window.location.hash = '#/';
-                }}
-              >
-                Sign out
-              </button>
-            </>
+          {isAdminSection ? (
+            // Admin pages show only the admin session — the organiser
+            // session (and its sign-out) belongs on organiser pages.
+            adminSession.loggedIn ? (
+              <>
+                <a href="#/admin">Admin</a>
+                <span className="nav-user">Admin</span>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => {
+                    adminSession.clear();
+                    window.location.hash = '#/admin/login';
+                  }}
+                >
+                  Admin sign out
+                </button>
+              </>
+            ) : null
           ) : (
             <>
-              <a href="#/login">Sign in</a>
-              <a href="#/signup">Sign up</a>
+              {orgSession.loggedIn ? (
+                <>
+                  <a href="#/dashboard">Dashboard</a>
+                  <a href="#/events/new">Create event</a>
+                  <span className="nav-user">{org?.name || org?.email}</span>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      orgSession.clear();
+                      window.location.hash = '#/';
+                    }}
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <a href="#/login">Sign in</a>
+                  <a href="#/signup">Sign up</a>
+                </>
+              )}
+              <a href="#/admin/login">Admin</a>
             </>
           )}
-          {adminSession.loggedIn && (
-            <>
-              <a href="#/admin">Admin</a>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => {
-                  adminSession.clear();
-                  window.location.hash = '#/admin/login';
-                }}
-              >
-                Admin sign out
-              </button>
-            </>
-          )}
-          {!adminSession.loggedIn && <a href="#/admin/login">Admin</a>}
         </nav>
       </div>
     </header>
@@ -168,7 +176,7 @@ export default function App() {
 
   return (
     <div>
-      <Topbar />
+      <Topbar isAdminSection={parts[0] === 'admin'} />
       <main>{page}</main>
       <Footer />
     </div>

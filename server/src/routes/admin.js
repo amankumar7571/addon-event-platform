@@ -63,7 +63,10 @@ router.get('/orgs', authAdmin, async (req, res) => {
     const orgs = await Organization.find({}).sort({ createdAt: -1 }).lean();
     const [eventCounts, regCounts] = await Promise.all([
       Event.aggregate([{ $group: { _id: '$org', count: { $sum: 1 } } }]),
-      Registration.aggregate([{ $group: { _id: '$org', count: { $sum: '$quantity' } } }]),
+      Registration.aggregate([
+        { $match: { status: 'confirmed' } },
+        { $group: { _id: '$org', count: { $sum: '$quantity' } } },
+      ]),
     ]);
     const byOrg = (rows) => Object.fromEntries(rows.map((r) => [String(r._id), r.count]));
     const eventsByOrg = byOrg(eventCounts);

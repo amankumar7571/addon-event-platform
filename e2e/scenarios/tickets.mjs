@@ -139,4 +139,47 @@ export const ticketsScenarios = [
       await waitFor(async () => (await bodyText(page)).includes('Sold out'), { label: 'public page shows sold out after race' })
     },
   },
+  {
+    id: 't7',
+    name: 'Ticket sale windows and hidden categories are enforced publicly',
+    async run(page, baseUrl, { waitFor, bodyText }) {
+      const org = await registerOrg({ name: 'Sale Org', email: uniqueEmail('sale'), password: 'Test@1234' })
+      const ev = await createEvent(org.token, { name: 'Sale Fest' })
+      const future = new Date(Date.now() + 86400000).toISOString()
+      await updateEvent(org.token, ev._id, {
+        tickets: [
+          { name: 'Secret', description: 'Hidden category', quantity: 10, isHidden: true },
+          { name: 'Early', description: 'Starts tomorrow', quantity: 10, saleStartsAt: future },
+          { name: 'General', description: 'General admission', quantity: 100 },
+        ],
+      })
+      await publishEvent(org.token, ev._id)
+      const pubData = await getPublicEvent(ev.slug)
+      const early = pubData.availability.tickets.find((t) => t.name === 'Early')
+      // Server-side: a direct API attempt for the not-yet-open ticket -> 403.
+      let apiError = ''
+      try {
+        await registerVisitor(ev.slug, { ticketCategoryId: early._id, values: { name: 'Too Early', email: uniqueEmail('early'), phone: '+91 98765 00022' } })
+      } catch (e) {
+        apiError = e.message
+      }
+      if (!apiError.includes('have not started')) {
+        throw new Error(`expected 403 "have not started", got: ${apiError || 'no error (registration succeeded!)'}`)
+      }
+      // Public page: the hidden category never renders; the future one
+      // shows its start time and cannot be selected.
+      await page.goto(`${baseUrl}#/event/${ev.slug}`)
+      await waitFor(async () => (await bodyText(page)).includes('General'), { label: 'public page loads' })
+      if ((await bodyText(page)).includes('Secret')) throw new Error('hidden ticket category is visible on the public page')
+      await waitFor(async () => (await bodyText(page)).includes('Sales start'), { label: 'future sale start shown' })
+      await page.locator('.ticket-card', { hasText: 'Early' }).first().click()
+      await page.waitForTimeout(400)
+      if ((await page.getByRole('button', { name: 'Register now' }).count()) > 0) {
+        throw new Error('not-yet-open ticket could be selected')
+      }
+      // The open category is still pickable.
+      await page.locator('.ticket-card', { hasText: 'General' }).first().click()
+      await waitFor(async () => (await page.getByRole('button', { name: 'Register now' }).count()) > 0, { label: 'open ticket selectable' })
+    },
+  },
 ];
